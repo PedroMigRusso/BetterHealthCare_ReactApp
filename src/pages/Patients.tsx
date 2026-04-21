@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Patient, CreatePatientDto } from '../types/api'
-import { Button, Alert, PageTransition } from '../components/common'
+import { Button, Alert } from '../components/common'
 import { PatientForm, PatientList } from '../components/patients'
 import { usePatients } from '../hooks'
 
@@ -91,7 +91,6 @@ export function Patients() {
   }
 
   return (
-    <PageTransition>
       <div>
         <div style={{ marginBottom: '32px' }}>
           <div style={{
@@ -194,6 +193,5 @@ export function Patients() {
 
 
       </div>
-    </PageTransition>
   )
 }

@@ -2,11 +2,11 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Patient, PatientAction } from '../types/api'
-import { Alert, PageTransition, Loading } from '../components/common'
+import { Alert, Loading } from '../components/common'
 import { PatientDetailsView } from '../components/patients'
 import { useProcedures } from '../hooks'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+import { API_BASE_URL } from '../services/api'
 
 export function PatientDetail() {
   const { patientId } = useParams<{ patientId: string }>()
@@ -93,7 +93,6 @@ export function PatientDetail() {
 
   if (error || !patient) {
     return (
-      <PageTransition>
         <div>
           <button
             onClick={() => navigate('/patients')}
@@ -136,12 +135,10 @@ export function PatientDetail() {
             onClose={() => setError(null)}
           />
         </div>
-      </PageTransition>
     )
   }
 
   return (
-    <PageTransition>
       <div>
         {/* Header with Back Button */}
         <motion.div
@@ -278,6 +275,5 @@ export function PatientDetail() {
           />
         </motion.div>
       </div>
-    </PageTransition>
   )
 }

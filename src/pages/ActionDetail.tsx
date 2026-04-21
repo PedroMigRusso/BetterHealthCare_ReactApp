@@ -2,8 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { PatientAction, Patient } from '../types/api'
 import { Button, Alert } from '../components/common'
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+import { API_BASE_URL } from '../services/api'
 
 export function ActionDetail() {
   const { patientId, actionId } = useParams<{ patientId: string; actionId: string }>()

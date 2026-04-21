@@ -99,7 +99,7 @@ export function PatientForm({
         <Alert type="error" message={submitError} onClose={() => setSubmitError(null)} />
       )}
 
-      <div className="space-y-4">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <Input
           label="Name"
           name="name"

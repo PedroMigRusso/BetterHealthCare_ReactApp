@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Button, Alert, PageTransition } from '../components/common'
+import { Button, Alert } from '../components/common'
+import { API_BASE_URL } from '../services/api'
 
 interface MedicalFile {
   id: number
@@ -8,8 +9,6 @@ interface MedicalFile {
   patientName?: string
   patientId?: number
 }
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
 export function MedicalFiles() {
   const [files, setFiles] = useState<MedicalFile[]>([])
@@ -136,7 +135,6 @@ export function MedicalFiles() {
   )
 
   return (
-    <PageTransition>
       <div>
         <div style={{ marginBottom: '32px' }}>
           <h1 style={{
@@ -543,6 +541,5 @@ export function MedicalFiles() {
         </div>
       )}
       </div>
-    </PageTransition>
   )
 }

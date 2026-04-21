@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { API_BASE_URL } from '../services/api'
 
 interface ApiContextType {
   isConnected: boolean
@@ -14,14 +15,9 @@ export function ApiProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const checkConnection = async () => {
       try {
-        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-        const response = await fetch(`${apiUrl}/patients`, {
-          method: 'GET',
-          headers: { 'Content-Type': 'application/json' },
-        })
+        const response = await fetch(`${API_BASE_URL}/health`, { method: 'GET' })
         setIsConnected(response.ok)
-      } catch (error) {
-        console.error('API connection check failed:', error)
+      } catch {
         setIsConnected(false)
       } finally {
         setIsChecking(false)
@@ -29,7 +25,7 @@ export function ApiProvider({ children }: { children: React.ReactNode }) {
     }
 
     checkConnection()
-    const interval = setInterval(checkConnection, 30000) // Check every 30 seconds
+    const interval = setInterval(checkConnection, 60000)
     return () => clearInterval(interval)
   }, [])
 

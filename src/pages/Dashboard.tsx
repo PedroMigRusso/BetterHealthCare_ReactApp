@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useApi } from '../context/ApiContext'
-import { Alert, Loading, PageTransition } from '../components/common'
+import { Alert, Loading } from '../components/common'
 import { Button } from '../components/common'
+import { API_BASE_URL } from '../services/api'
 
 interface DashboardStats {
   totalPatients: number
@@ -21,11 +22,10 @@ interface RecentAction {
   date: string
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-
 export function Dashboard() {
   const navigate = useNavigate()
   const { isConnected, isChecking } = useApi()
+  const [hoveredActionIdx, setHoveredActionIdx] = useState<number | null>(null)
   const [stats, setStats] = useState<DashboardStats>({
     totalPatients: 0,
     totalProcedures: 0,
@@ -98,7 +98,6 @@ export function Dashboard() {
   }
 
   return (
-    <PageTransition>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
         <div style={{ marginBottom: '8px' }}>
           <h1 style={{
@@ -563,29 +562,20 @@ export function Dashboard() {
                 <div
                   key={idx}
                   onClick={() => navigate(`/patients/${action.patientId}/actions/${action.id}`)}
+                  onMouseEnter={() => setHoveredActionIdx(idx)}
+                  onMouseLeave={() => setHoveredActionIdx(null)}
                   style={{
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
                     gap: '12px',
                     padding: '20px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                    backgroundColor: hoveredActionIdx === idx ? 'rgba(96, 165, 250, 0.15)' : 'rgba(255, 255, 255, 0.08)',
                     borderRadius: '12px',
                     cursor: 'pointer',
                     transition: 'all 200ms',
-                    borderLeft: '4px solid rgba(96, 165, 250, 1)',
-                  }}
-                  onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLElement
-                    el.style.backgroundColor = 'rgba(96, 165, 250, 0.15)';
-                    el.style.borderLeftColor = 'rgba(147, 197, 253, 1)';
-                    el.style.boxShadow = '0 4px 12px rgba(96, 165, 250, 0.2)';
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLElement
-                    el.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
-                    el.style.borderLeftColor = 'rgba(96, 165, 250, 1)';
-                    el.style.boxShadow = 'none';
+                    borderLeft: `4px solid ${hoveredActionIdx === idx ? 'rgba(147, 197, 253, 1)' : 'rgba(96, 165, 250, 1)'}`,
+                    boxShadow: hoveredActionIdx === idx ? '0 4px 12px rgba(96, 165, 250, 0.2)' : 'none',
                   }}
                 >
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -696,6 +686,5 @@ export function Dashboard() {
           </div>
         )}
       </div>
-    </PageTransition>
   )
 }

@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react'
 import { Procedure, CreateProcedureDto } from '../types/api'
+import { API_BASE_URL } from '../services/api'
 
 export function useProcedures() {
   const [procedures, setProcedures] = useState<Procedure[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
   const fetchProcedures = async () => {
     setLoading(true)

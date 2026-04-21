@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Procedure, CreateProcedureDto } from '../types/api'
-import { Button, Alert, PageTransition } from '../components/common'
+import { Button, Alert } from '../components/common'
 import { ProcedureForm, ProcedureList } from '../components/procedures'
 import { useProcedures } from '../hooks'
 
@@ -76,7 +76,6 @@ export function Procedures() {
   }
 
   return (
-    <PageTransition>
       <div>
         <div style={{ marginBottom: '32px' }}>
           <div style={{
@@ -144,6 +143,5 @@ export function Procedures() {
         isLoading={isSubmitting}
       />
       </div>
-    </PageTransition>
   )
 }

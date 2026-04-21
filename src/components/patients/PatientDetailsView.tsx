@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { PatientAction, Procedure } from '../../types/api'
 import { Button } from '../common/Button'
 import { Input } from '../common/Input'
+import { API_BASE_URL } from '../../services/api'
 
 interface PatientDetailsViewProps {
   patientId: number
@@ -17,8 +18,6 @@ interface FileToUpload {
   name: string
   file: File
 }
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
 async function uploadFile(file: File): Promise<number> {
   const reader = new FileReader()

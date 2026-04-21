@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 interface SidebarItem {
   label: string
@@ -8,6 +8,7 @@ interface SidebarItem {
 }
 
 const menuItems: SidebarItem[] = [
+  { label: 'Dashboard', href: '/', icon: '📊' },
   { label: 'Patients', href: '/patients', icon: '👥' },
   { label: 'Medical Files', href: '/medical-files', icon: '📄' },
   { label: 'Procedures', href: '/procedures', icon: '🏥' },
@@ -15,9 +16,14 @@ const menuItems: SidebarItem[] = [
 
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null)
+  const [collapseHovered, setCollapseHovered] = useState(false)
   const location = useLocation()
 
-  const isActive = (path: string) => location.pathname === path || (path === '/patients' && location.pathname.startsWith('/patients'))
+  const isActive = (path: string) =>
+    path === '/'
+      ? location.pathname === '/'
+      : location.pathname === path || location.pathname.startsWith(path + '/')
 
   return (
     <aside
@@ -30,7 +36,7 @@ export function Sidebar() {
         transition: 'all 0.3s ease',
         display: 'flex',
         flexDirection: 'column',
-        borderRight: '1px solid rgba(96, 165, 250, 0.2)'
+        borderRight: '1px solid rgba(96, 165, 250, 0.2)',
       }}
     >
       <div style={{
@@ -38,22 +44,26 @@ export function Sidebar() {
         borderBottom: '1px solid rgba(96, 165, 250, 0.2)',
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between'
+        justifyContent: 'space-between',
       }}>
         {!collapsed && (
           <div style={{
             fontSize: '18px',
             fontWeight: '700',
             color: 'rgba(96, 165, 250, 1)',
-            letterSpacing: '0.5px'
+            letterSpacing: '0.5px',
           }}>☰ Menu</div>
         )}
         <button
           onClick={() => setCollapsed(!collapsed)}
+          onMouseEnter={() => setCollapseHovered(true)}
+          onMouseLeave={() => setCollapseHovered(false)}
+          title={collapsed ? 'Expand' : 'Collapse'}
           style={{
             background: 'none',
             border: 'none',
-            color: 'rgba(147, 197, 253, 0.8)',
+            color: collapseHovered ? 'rgba(147, 197, 253, 1)' : 'rgba(147, 197, 253, 0.8)',
+            backgroundColor: collapseHovered ? 'rgba(59, 130, 246, 0.2)' : 'transparent',
             cursor: 'pointer',
             padding: '8px',
             borderRadius: '8px',
@@ -61,17 +71,8 @@ export function Sidebar() {
             transition: 'all 0.3s ease',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center'
+            justifyContent: 'center',
           }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(59, 130, 246, 0.2)';
-            e.currentTarget.style.color = 'rgba(147, 197, 253, 1)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = 'transparent';
-            e.currentTarget.style.color = 'rgba(147, 197, 253, 0.8)';
-          }}
-          title={collapsed ? 'Expand' : 'Collapse'}
         >
           {collapsed ? '▶' : '◀'}
         </button>
@@ -83,14 +84,19 @@ export function Sidebar() {
         overflowY: 'auto',
         display: 'flex',
         flexDirection: 'column',
-        gap: '8px'
+        gap: '8px',
       }}>
         {menuItems.map((item) => {
           const active = isActive(item.href)
+          const hovered = hoveredItem === item.href
+
           return (
-            <a
+            <Link
               key={item.href}
-              href={item.href}
+              to={item.href}
+              onMouseEnter={() => setHoveredItem(item.href)}
+              onMouseLeave={() => setHoveredItem(null)}
+              title={collapsed ? item.label : ''}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -98,26 +104,17 @@ export function Sidebar() {
                 padding: '14px 16px',
                 borderRadius: '12px',
                 transition: 'all 0.3s ease',
-                backgroundColor: active ? 'rgba(59, 130, 246, 0.7)' : 'transparent',
-                color: active ? 'rgba(255, 255, 255, 0.98)' : 'rgba(191, 219, 254, 0.7)',
+                backgroundColor: active
+                  ? 'rgba(59, 130, 246, 0.7)'
+                  : hovered
+                  ? 'rgba(59, 130, 246, 0.3)'
+                  : 'transparent',
+                color: active || hovered ? 'rgba(255, 255, 255, 0.98)' : 'rgba(191, 219, 254, 0.7)',
                 textDecoration: 'none',
                 fontWeight: active ? '600' : '500',
                 boxShadow: active ? '0 4px 12px rgba(59, 130, 246, 0.4)' : 'none',
-                cursor: 'pointer'
+                cursor: 'pointer',
               }}
-              onMouseEnter={(e) => {
-                if (!active) {
-                  e.currentTarget.style.backgroundColor = 'rgba(59, 130, 246, 0.3)';
-                  e.currentTarget.style.color = 'rgba(255, 255, 255, 0.95)';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!active) {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                  e.currentTarget.style.color = 'rgba(191, 219, 254, 0.7)';
-                }
-              }}
-              title={collapsed ? item.label : ''}
             >
               <span style={{ fontSize: '20px', flexShrink: 0 }}>{item.icon}</span>
               {!collapsed && <span style={{ fontSize: '14px' }}>{item.label}</span>}
@@ -127,10 +124,10 @@ export function Sidebar() {
                   width: '8px',
                   height: '8px',
                   backgroundColor: 'rgba(191, 219, 254, 1)',
-                  borderRadius: '50%'
-                }}></div>
+                  borderRadius: '50%',
+                }} />
               )}
-            </a>
+            </Link>
           )
         })}
       </nav>
@@ -138,7 +135,7 @@ export function Sidebar() {
       <div style={{
         padding: '16px',
         borderTop: '1px solid rgba(96, 165, 250, 0.2)',
-        backgroundColor: 'rgba(15, 23, 42, 0.4)'
+        backgroundColor: 'rgba(15, 23, 42, 0.4)',
       }}>
         {!collapsed ? (
           <div style={{
@@ -146,17 +143,13 @@ export function Sidebar() {
             color: 'rgba(147, 197, 253, 0.6)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '4px'
+            gap: '4px',
           }}>
             <p style={{ margin: 0 }}>© 2026</p>
             <p style={{ margin: 0, fontWeight: '600', color: 'rgba(147, 197, 253, 0.8)' }}>BetterHealthCare</p>
           </div>
         ) : (
-          <div style={{
-            fontSize: '11px',
-            color: 'rgba(147, 197, 253, 0.6)',
-            textAlign: 'center'
-          }}>©</div>
+          <div style={{ fontSize: '11px', color: 'rgba(147, 197, 253, 0.6)', textAlign: 'center' }}>©</div>
         )}
       </div>
     </aside>

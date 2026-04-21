@@ -1,5 +1,6 @@
 import { PatientAction, Procedure } from '../../types/api'
 import { Button } from '../common/Button'
+import { API_BASE_URL } from '../../services/api'
 
 interface ActionDetailsModalProps {
   isOpen: boolean
@@ -7,8 +8,6 @@ interface ActionDetailsModalProps {
   procedures: Procedure[]
   onClose: () => void
 }
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
 export function ActionDetailsModal({
   isOpen,
